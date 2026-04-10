@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مدير المفاتيح - Key System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #0a0f1e 0%, #0a0a0a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            width: 100%;
+        }
+        .card {
+            background: rgba(15, 20, 35, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        h1 {
+            color: #fff;
+            font-size: 28px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        h1 svg {
+            width: 36px;
+            height: 36px;
+        }
+        .sub {
+            color: #8e9aaf;
+            margin-bottom: 30px;
+            border-right: 3px solid #00d4ff;
+            padding-right: 15px;
+        }
+        .key-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .key-item {
+            background: rgba(0,0,0,0.5);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(0,212,255,0.2);
+            transition: 0.3s;
+        }
+        .key-item:hover {
+            border-color: #00d4ff;
+            transform: translateY(-3px);
+        }
+        .key-value {
+            font-family: monospace;
+            background: #00000055;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            word-break: break-all;
+            color: #00d4ff;
+        }
+        .key-exp {
+            color: #f0a500;
+            font-size: 13px;
+            margin: 10px 0;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .badge-active { background: #00c853; color: #fff; }
+        .badge-expired { background: #d32f2f; color: #fff; }
+        .btn {
+            background: linear-gradient(90deg, #00d4ff, #0066ff);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 15px;
+            width: 100%;
+        }
+        .btn:hover {
+            transform: scale(1.02);
+            opacity: 0.9;
+        }
+        .input-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .input-group input {
+            flex: 1;
+            padding: 14px;
+            border-radius: 40px;
+            border: none;
+            background: #1a1f2e;
+            color: white;
+            font-size: 16px;
+        }
+        .stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .stat-box {
+            background: #0f1420;
+            border-radius: 20px;
+            padding: 15px 25px;
+            text-align: center;
+            flex: 1;
+        }
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #00d4ff;
+        }
+        .mock-url {
+            background: #00000044;
+            padding: 15px;
+            border-radius: 16px;
+            font-family: monospace;
+            font-size: 13px;
+            color: #aabbcc;
+            word-break: break-all;
+        }
+        footer {
+            text-align: center;
+            color: #556;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <h1>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M12 2C8.13 2 5 5.13 5 9v4c0 .78.16 1.53.46 2.22L4 18h16l-1.46-2.78c.3-.69.46-1.44.46-2.22V9c0-3.87-3.13-7-7-7z" stroke="white" fill="none"/>
+                <path d="M9 21h6" stroke="white"/>
+                <circle cx="12" cy="18" r="2" fill="#00d4ff" stroke="none"/>
+            </svg>
+            🗝️ مدير المفاتيح - Key System
+        </h1>
+        <div class="sub">سيرفر Mock يرد بنفس JSON التطبيق الأصلي | أي طلب → نفس الرد</div>
+        
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-number" id="keyCount">0</div>
+                <div>مفاتيح مفعلة</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" id="requestsCount">0</div>
+                <div>طلب وهمي</div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <input type="text" id="newKey" placeholder="🔑 مفتاح جديد (أي كلمة)">
+            <button class="btn" style="width: auto;" id="addKeyBtn">➕ إضافة مفتاح</button>
+        </div>
+
+        <div class="mock-url">
+            🧪 سيرفر Mock جاهز على: <strong id="serverUrl">http://localhost:8080/connect/67</strong><br>
+            أي طلب GET/POST لأي رابط → هيرجع JSON ثابت
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>📋 المفاتيح المسجلة</h2>
+        <div id="keysList" class="key-grid">
+            <!-- dynamic keys -->
+        </div>
+    </div>
+    <footer>
+        ⚡ السيرفر يرد بنفس البيانات بغض النظر عن المفتاح | يقلد panel-mod.store
+    </footer>
+</div>
+
+<script>
+    // بيانات المفاتيح (localStorage)
+    let keys = [];
+    let requestLog = 0;
+
+    function loadKeys() {
+        const saved = localStorage.getItem('mockKeys');
+        if(saved) {
+            keys = JSON.parse(saved);
+        } else {
+            // مفاتيح تجريبية
+            keys = [
+                { id: 'key1', value: 'TG-BAPEMOD-3DAY', exp: '2036-04-12 22:15:11', createdAt: new Date().toISOString() },
+                { id: 'key2', value: 'FREE-TEST-2025', exp: '2026-01-01 00:00:00', createdAt: new Date().toISOString() }
+            ];
+            saveKeys();
+        }
+        updateUI();
+    }
+
+    function saveKeys() {
+        localStorage.setItem('mockKeys', JSON.stringify(keys));
+        updateUI();
+    }
+
+    function updateUI() {
+        const container = document.getElementById('keysList');
+        const keyCount = document.getElementById('keyCount');
+        keyCount.innerText = keys.length;
+        
+        if(keys.length === 0) {
+            container.innerHTML = '<div style="color:#666; text-align:center;">✨ أضف أول مفتاح باستخدام الحقل أعلاه</div>';
+            return;
+        }
+        
+        container.innerHTML = keys.map(key => {
+            const isExpired = new Date(key.exp) < new Date();
+            return `
+                <div class="key-item">
+                    <div class="key-value">${escapeHtml(key.value)}</div>
+                    <div class="key-exp">📅 ينتهي: ${key.exp}</div>
+                    <div>
+                        <span class="badge ${isExpired ? 'badge-expired' : 'badge-active'}">
+                            ${isExpired ? 'منتهي' : 'ساري'}
+                        </span>
+                    </div>
+                    <button class="btn" onclick="deleteKey('${key.id}')" style="background:#d32f2f; margin-top:12px;">🗑️ حذف</button>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function addKey() {
+        const input = document.getElementById('newKey');
+        const val = input.value.trim();
+        if(!val) {
+            alert('اكتب المفتاح أولاً');
+            return;
+        }
+        const newKey = {
+            id: Date.now().toString(),
+            value: val,
+            exp: '2036-12-31 23:59:59',
+            createdAt: new Date().toISOString()
+        };
+        keys.push(newKey);
+        saveKeys();
+        input.value = '';
+        alert(`✅ تم إضافة المفتاح: ${val}`);
+    }
+
+    function deleteKey(id) {
+        keys = keys.filter(k => k.id !== id);
+        saveKeys();
+        updateUI();
+    }
+
+    // محاكاة طلب للسيرفر
+    function mockRequest() {
+        requestLog++;
+        document.getElementById('requestsCount').innerText = requestLog;
+        // نفس الـ JSON اللي انت عايزه
+        const response = {
+            status: true,
+            data: {
+                EXP: "2036-04-12 22:15:11",
+                token: "b4d1dca2a639fbfe42816734b3e54eb1",
+                lib_url: "https://panel-mod.store/download?key=TG-BAPEMOD-3DAY",
+                Online: "true",
+                Bullet: "false",
+                Aimbot: "false",
+                Memory: "false",
+                Esp: "false",
+                SilentAim: "false",
+                item: "false",
+                Setting: "false",
+                ModName: "طارق محمد",
+                ftext: "Djsjxb",
+                status: "Safe",
+                rng: Math.floor(Math.random() * 1000000000) + 1000000000
+            }
+        };
+        console.log("📡 Mock Response:", response);
+        return response;
+    }
+
+    // اختبار يدوي
+    window.testMock = function() {
+        const res = mockRequest();
+        alert("✅ السيرفر رد:\n" + JSON.stringify(res, null, 2));
+    };
+
+    document.getElementById('addKeyBtn').addEventListener('click', addKey);
+    
+    // عرض رابط السيرفر المحلي
+    document.getElementById('serverUrl').innerText = window.location.origin + "/أي_رابط_هنا";
+    
+    loadKeys();
+    mockRequest(); // أول طلب وهمي
+</script>
+</body>
+</html>
